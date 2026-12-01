@@ -26,6 +26,7 @@
 #include <QTranslator>
 
 #include <dbversion.h>
+#include <rdskin.h>
 #include <rdpaths.h>
 #include <rdstatus.h>
 #include <rdtranslator.h>
@@ -291,8 +292,8 @@ void MainWidget::SetCurrentItem(int id)
 
 int main(int argc,char *argv[])
 {
-  QApplication::setStyle(RD_GUI_STYLE);
   QApplication a(argc,argv);
+  RDSkin::apply();
   
   //
   // Start Event Loop

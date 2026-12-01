@@ -18,6 +18,7 @@
 //   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 //
 
+#include "rdskin.h"
 #include <QDrag>
 #include <QJsonObject>
 #include <QPainter>
@@ -50,8 +51,8 @@ void RDPanelButton::clear()
 {
   setText("");
   setOutputText("");
-  button_color=Qt::lightGray;
-  button_default_color=Qt::lightGray;
+  button_color=RDSkin::emptyButtonColor();
+  button_default_color=RDSkin::emptyButtonColor();
   setCart(0);
   button_db_id=-1;
   button_deck=-1;

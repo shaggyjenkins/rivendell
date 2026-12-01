@@ -25,6 +25,7 @@
 #include <QScrollBar>
 #include <QTranslator>
 
+#include <rdskin.h>
 #include <rdprofile.h>
 #include <rdconf.h>
 #include <rdescape_string.h>
@@ -1169,8 +1170,8 @@ QString MainWidget::GeometryFile() {
 
 int main(int argc,char *argv[])
 {
-  QApplication::setStyle(RD_GUI_STYLE);
   QApplication a(argc,argv);
+  RDSkin::apply();
   
   //
   // Start Event Loop

@@ -21,6 +21,8 @@
 #ifndef COLORS_H
 #define COLORS_H
 
+#include <rdskin.h>
+
 //
 // Mode Titles
 //
@@ -75,12 +77,12 @@
 //
 #define AIR_FLASH_COLOR Qt::blue
 #define AIR_ERROR_COLOR Qt::red
-#define AIR_WIDGET_BACKGROUND_COLOR "#D0D0D0"
+#define AIR_WIDGET_BACKGROUND_COLOR RDSkin::airWidgetBackground()
 
 //
 // LogLineBox Colors
 //
-#define LOGLINEBOX_BACKGROUND_COLOR Qt::white
+#define LOGLINEBOX_BACKGROUND_COLOR RDSkin::logLineBackground()
 #define LOGLINEBOX_MISSING_COLOR Qt::red
 #define LOGLINEBOX_MARKER_COLOR Qt::cyan
 #define LOGLINEBOX_CHAIN_COLOR Qt::magenta

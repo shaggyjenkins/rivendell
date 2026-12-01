@@ -244,6 +244,7 @@ dist_librd_la_SOURCES = dbversion.h\
                         rdservicelistmodel.cpp rdservicelistmodel.h\
                         rdsettings.cpp rdsettings.h\
                         rdsimpleplayer.cpp rdsimpleplayer.h\
+                        rdskin.cpp rdskin.h\
                         rdslider.cpp rdslider.h\
                         rdslotbox.cpp rdslotbox.h\
                         rdslotbutton.cpp rdslotbutton.h\

@@ -26,6 +26,7 @@
 #include <QSignalMapper>
 #include <QTranslator>
 
+#include <rdskin.h>
 #include <rdprofile.h>
 #include <rdpushbutton.h>
 
@@ -205,8 +206,8 @@ void MainWidget::closeEvent(QCloseEvent *e)
 
 int main(int argc,char *argv[])
 {
-  QApplication::setStyle(RD_GUI_STYLE);
   QApplication a(argc,argv);
+  RDSkin::apply();
   
   //
   // Load Translations

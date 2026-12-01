@@ -22,6 +22,7 @@
 #include <QMessageBox>
 #include <QTranslator>
 
+#include <rdskin.h>
 #include <rdapplication.h>
 #include <rddb.h>
 
@@ -276,8 +277,8 @@ void MainWidget::resizeEvent(QResizeEvent *e)
 
 int main(int argc,char *argv[])
 {
-  QApplication::setStyle(RD_GUI_STYLE);
   QApplication a(argc,argv);
+  RDSkin::apply();
   
   //
   // Start Event Loop

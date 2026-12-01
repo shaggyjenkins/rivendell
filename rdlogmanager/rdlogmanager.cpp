@@ -28,6 +28,7 @@
 #include "list_events.h"
 #include "list_grids.h"
 #include "list_svcs.h"
+#include <rdskin.h>
 #include "rdlogmanager.h"
 #include "logobject.h"
 
@@ -238,8 +239,8 @@ void MainWidget::quitMainWidget()
 
 int gui_main(int argc,char *argv[])
 {
-  QApplication::setStyle(RD_GUI_STYLE);
   QApplication a(argc,argv);
+  RDSkin::apply();
   
   //
   // Start Event Loop

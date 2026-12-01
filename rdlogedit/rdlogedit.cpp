@@ -22,6 +22,7 @@
 #include <QMessageBox>
 #include <QTranslator>
 
+#include <rdskin.h>
 #include <rdadd_log.h>
 #include <rdconf.h>
 #include <rdescape_string.h>
@@ -689,8 +690,8 @@ QModelIndex MainWidget::SingleSelectedRow() const
 
 int main(int argc,char *argv[])
 {
-  QApplication::setStyle(RD_GUI_STYLE);
   QApplication a(argc,argv);
+  RDSkin::apply();
   
   //
   // Start Event Loop

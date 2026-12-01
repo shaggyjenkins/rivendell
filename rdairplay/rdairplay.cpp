@@ -27,6 +27,7 @@
 #include <QMessageBox>
 #include <QTranslator>
 
+#include <rdskin.h>
 #include <rdconf.h>
 #include <rdgetpasswd.h>
 #include <rddatedecode.h>
@@ -2178,10 +2179,10 @@ int main(int argc,char *argv[])
       break;
     }
   }
-  if(!user_style) {
-    QApplication::setStyle(RD_GUI_STYLE);
-  }
   QApplication a(argc,argv);
+  if(!user_style) {
+    RDSkin::apply();
+  }
 
   //
   // Start Event Loop

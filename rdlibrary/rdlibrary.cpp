@@ -27,6 +27,7 @@
 
 #include <curl/curl.h>
 
+#include <rdskin.h>
 #include <rdadd_cart.h>
 #include <rdcart_search_text.h>
 #include <rdconf.h>
@@ -925,8 +926,8 @@ void MainWidget::SetPlayer(RDCart::Type type)
 
 int main(int argc,char *argv[])
 {
-  QApplication::setStyle(RD_GUI_STYLE);
   QApplication a(argc,argv);
+  RDSkin::apply();
 
   //
   // Start Event Loop

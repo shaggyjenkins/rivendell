@@ -26,6 +26,7 @@
 
 #include <dbversion.h>
 #include <rd.h>
+#include <rdskin.h>
 #include <rdapplication.h>
 #include <rdcmd_switch.h>
 #include <rddbheartbeat.h>
@@ -368,8 +369,8 @@ void MainWidget::SetCaption()
 
 int main(int argc,char *argv[])
 {
-  QApplication::setStyle(RD_GUI_STYLE);
   QApplication a(argc,argv);
+  RDSkin::apply();
   
   RDConfig *config=new RDConfig();
   config->load();

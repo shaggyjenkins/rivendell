@@ -22,6 +22,7 @@
 #include <QMessageBox>
 #include <QTranslator>
 
+#include <rdskin.h>
 #include <rdescape_string.h>
 
 #include "rdcartslots.h"
@@ -212,8 +213,8 @@ void MainWidget::SetCaption()
 
 int main(int argc,char *argv[])
 {
-  QApplication::setStyle(RD_GUI_STYLE);
   QApplication a(argc,argv);
+  RDSkin::apply();
   
   RDConfig *config=new RDConfig();
   config->load();

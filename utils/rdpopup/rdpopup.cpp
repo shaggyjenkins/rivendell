@@ -23,6 +23,7 @@
 #include <QMessageBox>
 
 #include <rd.h>
+#include <rdskin.h>
 #include <rdapplication.h>
 #include <rdcmd_switch.h>
 #include <rdconfig.h>
@@ -58,8 +59,8 @@ QString WordWrap(const QString &str)
 
 int main(int argc,char *argv[])
 {
-  QApplication::setStyle(RD_GUI_STYLE);
   QApplication a(argc,argv);
+  RDSkin::apply();
 
   RDCmdSwitch *cmd=new RDCmdSwitch("rdpopup",RDPOPUP_USAGE);
   delete cmd;
