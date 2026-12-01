@@ -18,6 +18,7 @@
 //   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 //
 
+#include <errno.h>
 #include <math.h>
 
 #include <samplerate.h>
@@ -342,8 +343,17 @@ void JackError(const char *desc)
 }
 
 
+//
+// Called by libjack, from a non-realtime thread of its own, when the JACK
+// server goes away (or kicks this client out).  Nothing safe to do here
+// but raise a flag; DriverJack::processBuffers() acts on it from the main
+// thread.
+//
+volatile bool jack_server_lost=false;
+
 void JackShutdown(void *arg)
 {
+  jack_server_lost=true;
 }
 
 
@@ -389,6 +399,9 @@ DriverJack::DriverJack(QObject *parent)
 #ifdef JACK
   jack_connected=false;
   jack_activated=false;
+  jack_server_proc=NULL;
+  jack_session_timer=NULL;
+  jack_session_ticks=0;
 
   //
   // Allocate Temporary Buffers
@@ -471,6 +484,7 @@ bool DriverJack::initialize(unsigned *next_cardnum)
       args.removeFirst();
       QProcessEnvironment penv=QProcessEnvironment::systemEnvironment();
       QProcess *proc=new QProcess(this);
+      jack_server_proc=proc;
       penv.insert("JACK_PROMISCUOUS_SERVER","audio");
       penv.insert("JACK_NO_AUDIO_RESERVATION","1");
       proc->setProcessEnvironment(penv);
@@ -575,11 +589,7 @@ bool DriverJack::initialize(unsigned *next_cardnum)
   jack_set_process_callback(jack_client,JackProcess,0);
   jack_set_sample_rate_callback(jack_client,JackSampleRate,0);
   //jack_set_port_connect_callback(jack_client,JackPortConnectCB,this);
-#ifdef HAVE_JACK_INFO_SHUTDOWN
-  jack_on_info_shutdown(jack_client,JackInfoShutdown,0);
-#else
   jack_on_shutdown(jack_client,JackShutdown,0);
-#endif  // HAVE_JACK_INFO_SHUTDOWN
   rda->syslog(LOG_INFO,"connected to JACK server");
 
   //
@@ -702,7 +712,17 @@ bool DriverJack::initialize(unsigned *next_cardnum)
   jack_activated=true;
   (*next_cardnum)++;
   addCard(jack_card);
+
+  //
+  // Make the [JackSession] connections from rd.conf.  The clients on the
+  // far end (encoders and so on) are usually started by us a few seconds
+  // from now, or by something else entirely, so keep trying until they show
+  // up, and then keep an eye on the links.
+  //
   JackSessionSetup();
+  jack_session_timer=new QTimer(this);
+  connect(jack_session_timer,SIGNAL(timeout()),this,SLOT(jackSessionData()));
+  jack_session_timer->start(2000);
   return true;
 #else
   return false;
@@ -1350,6 +1370,9 @@ void DriverJack::getOutputPosition(int card,unsigned *pos)
 void DriverJack::processBuffers()
 {
 #ifdef JACK
+  if(jack_server_lost) {
+    JackServerLost();
+  }
   for(int i=0;i<RD_MAX_STREAMS;i++) {
     if(jack_stopping[i]) {
       jack_stopping[i]=false;
@@ -1407,6 +1430,21 @@ void DriverJack::recordTimerData(int stream)
 {
 #ifdef JACK
   stopRecord(jack_card,stream);
+#endif  // JACK
+}
+
+
+void DriverJack::jackSessionData()
+{
+#ifdef JACK
+  JackSessionSetup();
+
+  //
+  // Poll quickly while we wait for clients to appear, then settle down
+  //
+  if((++jack_session_ticks)==60) {
+    jack_session_timer->setInterval(10000);
+  }
 #endif  // JACK
 }
 
@@ -1745,9 +1783,34 @@ void DriverJack::JackSessionSetup()
   QString src=profile->stringValue("JackSession",src_tag,"",&src_ok);
   QString dest=profile->stringValue("JackSession",dest_tag,"",&dest_ok);
   while(src_ok&&dest_ok) {
-    if(jack_connect(jack_client,src.toUtf8(),dest.toUtf8())!=0) {
-      rda->syslog(LOG_WARNING,"unable to connect %s to %s",
-	     (const char *)src.toUtf8(),(const char *)dest.toUtf8());
+    //
+    // Only log when the state of a link changes, so that a client that
+    // is slow to start (or is down) doesn't flood the log.
+    //
+    QString key=src+" > "+dest;
+    int r=jack_connect(jack_client,src.toUtf8(),dest.toUtf8());
+    if((r==0)||(r==EEXIST)) {
+      if(!jack_session_state.contains(key)) {
+	jack_session_state[key]=true;
+	if(r==0) {
+	  rda->syslog(LOG_INFO,"connected %s to %s",
+		      src.toUtf8().constData(),dest.toUtf8().constData());
+	}
+      }
+      else {
+	if(!jack_session_state.value(key)) {
+	  jack_session_state[key]=true;
+	  rda->syslog(LOG_INFO,"connected %s to %s",
+		      src.toUtf8().constData(),dest.toUtf8().constData());
+	}
+      }
+    }
+    else {
+      if((!jack_session_state.contains(key))||jack_session_state.value(key)) {
+	jack_session_state[key]=false;
+	rda->syslog(LOG_WARNING,"unable to connect %s to %s, will keep trying",
+		    src.toUtf8().constData(),dest.toUtf8().constData());
+      }
     }
     count++;
     src_tag=QString::asprintf("Source%d",count+1);
@@ -1756,5 +1819,32 @@ void DriverJack::JackSessionSetup()
     dest=profile->stringValue("JackSession",dest_tag,"",&dest_ok);
   }
   delete profile;
+#endif  // JACK
+}
+
+
+void DriverJack::JackServerLost()
+{
+#ifdef JACK
+  rda->syslog(LOG_ERR,
+	      "connection to JACK server lost, caed exiting so that the audio engine can be restarted");
+
+  //
+  // Don't leave orphans behind.  A new caed will start its own set, and a
+  // second copy of (say) an encoder is the last thing anybody wants.
+  //
+  for(int i=0;i<jack_clients.size();i++) {
+    jack_clients[i]->kill();
+    jack_clients[i]->waitForFinished(2000);
+  }
+  if((jack_server_proc!=NULL)&&
+     (jack_server_proc->state()!=QProcess::NotRunning)) {
+    jack_server_proc->terminate();
+    if(!jack_server_proc->waitForFinished(3000)) {
+      jack_server_proc->kill();
+      jack_server_proc->waitForFinished(2000);
+    }
+  }
+  exit(1);
 #endif  // JACK
 }

@@ -21,7 +21,9 @@
 #ifndef DRIVER_JACK_H
 #define DRIVER_JACK_H
 
+#include <QMap>
 #include <QProcess>
+#include <QTimer>
 
 #include <soundtouch/SoundTouch.h>
 
@@ -84,6 +86,7 @@ class DriverJack : public Driver
   void fadeTimerData(int stream);
   void recordTimerData(int stream);
   void clientStartData();
+  void jackSessionData();
 
  private:
   int GetJackOutputStream();
@@ -96,11 +99,16 @@ class DriverJack : public Driver
   void FillJackOutputStream(int stream);
   void JackClock();
   void JackSessionSetup();
+  void JackServerLost();
   bool jack_connected;
   bool jack_activated;
 #ifdef JACK
   int jack_card;
   QList<QProcess *> jack_clients;
+  QProcess *jack_server_proc;
+  QTimer *jack_session_timer;
+  int jack_session_ticks;
+  QMap<QString,bool> jack_session_state;
   RDWaveFile *jack_record_wave[RD_MAX_STREAMS];
   RDWaveFile *jack_play_wave[RD_MAX_STREAMS];
   short *jack_wave_buffer;

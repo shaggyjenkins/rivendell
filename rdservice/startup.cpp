@@ -53,6 +53,8 @@ bool MainObject::Startup(QString *err_msg)
   // caed(8)
   //
   svc_processes[RDSERVICE_CAED_ID]=new RDProcess(RDSERVICE_CAED_ID,this);
+  connect(svc_processes[RDSERVICE_CAED_ID],SIGNAL(finished(int)),
+	  this,SLOT(daemonFinishedData(int)));
   args.clear();
   svc_processes[RDSERVICE_CAED_ID]->start(QString(RD_PREFIX)+"/sbin/caed",args);
   if(!svc_processes[RDSERVICE_CAED_ID]->process()->waitForStarted(-1)) {
@@ -69,6 +71,8 @@ bool MainObject::Startup(QString *err_msg)
   // ripcd(8)
   //
   svc_processes[RDSERVICE_RIPCD_ID]=new RDProcess(RDSERVICE_RIPCD_ID,this);
+  connect(svc_processes[RDSERVICE_RIPCD_ID],SIGNAL(finished(int)),
+	  this,SLOT(daemonFinishedData(int)));
   args.clear();
   svc_processes[RDSERVICE_RIPCD_ID]->
     start(QString(RD_PREFIX)+"/sbin/ripcd",args);
@@ -86,6 +90,8 @@ bool MainObject::Startup(QString *err_msg)
   // rdcatchd(8)
   //
   svc_processes[RDSERVICE_RDCATCHD_ID]=new RDProcess(RDSERVICE_RDCATCHD_ID,this);
+  connect(svc_processes[RDSERVICE_RDCATCHD_ID],SIGNAL(finished(int)),
+	  this,SLOT(daemonFinishedData(int)));
   args.clear();
   svc_processes[RDSERVICE_RDCATCHD_ID]->
     start(QString(RD_PREFIX)+"/sbin/rdcatchd",args);
@@ -103,6 +109,8 @@ bool MainObject::Startup(QString *err_msg)
   // rdpadd(8)
   //
   svc_processes[RDSERVICE_RDPADD_ID]=new RDProcess(RDSERVICE_RDPADD_ID,this);
+  connect(svc_processes[RDSERVICE_RDPADD_ID],SIGNAL(finished(int)),
+	  this,SLOT(daemonFinishedData(int)));
   args.clear();
   svc_processes[RDSERVICE_RDPADD_ID]->
     start(QString(RD_PREFIX)+"/sbin/rdpadd",args);
@@ -128,6 +136,8 @@ bool MainObject::Startup(QString *err_msg)
   //
   svc_processes[RDSERVICE_RDPADENGINED_ID]=
     new RDProcess(RDSERVICE_RDPADENGINED_ID,this);
+  connect(svc_processes[RDSERVICE_RDPADENGINED_ID],SIGNAL(finished(int)),
+	  this,SLOT(daemonFinishedData(int)));
   args.clear();
   svc_processes[RDSERVICE_RDPADENGINED_ID]->
     start(QString(RD_PREFIX)+"/sbin/rdpadengined",args);
@@ -145,6 +155,8 @@ bool MainObject::Startup(QString *err_msg)
   // rdvairplayd(8)
   //
   svc_processes[RDSERVICE_RDVAIRPLAYD_ID]=new RDProcess(RDSERVICE_RDVAIRPLAYD_ID,this);
+  connect(svc_processes[RDSERVICE_RDVAIRPLAYD_ID],SIGNAL(finished(int)),
+	  this,SLOT(daemonFinishedData(int)));
   args.clear();
   svc_processes[RDSERVICE_RDVAIRPLAYD_ID]->
     start(QString(RD_PREFIX)+"/sbin/rdvairplayd",args);
@@ -166,6 +178,8 @@ bool MainObject::Startup(QString *err_msg)
   q=new RDSqlQuery(sql);
   if(q->first()) {
     svc_processes[RDSERVICE_RDREPLD_ID]=new RDProcess(RDSERVICE_RDREPLD_ID,this);
+  connect(svc_processes[RDSERVICE_RDREPLD_ID],SIGNAL(finished(int)),
+	  this,SLOT(daemonFinishedData(int)));
     args.clear();
     svc_processes[RDSERVICE_RDREPLD_ID]->
       start(QString(RD_PREFIX)+"/sbin/rdrepld",args);
@@ -190,6 +204,8 @@ bool MainObject::Startup(QString *err_msg)
     if(q->value(0).toString().toLower()==rda->station()->name().toLower()) {
       svc_processes[RDSERVICE_RDRSSD_ID]=
 	new RDProcess(RDSERVICE_RDRSSD_ID,this);
+  connect(svc_processes[RDSERVICE_RDRSSD_ID],SIGNAL(finished(int)),
+	  this,SLOT(daemonFinishedData(int)));
       args.clear();
       svc_processes[RDSERVICE_RDRSSD_ID]->
 	start(QString(RD_PREFIX)+"/sbin/rdrssd",args);

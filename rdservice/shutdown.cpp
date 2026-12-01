@@ -22,6 +22,11 @@
 
 void MainObject::Shutdown()
 {
+  //
+  // We are about to take the daemons down ourselves, so don't let the
+  // exit watchers mistake that for a failure.
+  //
+  svc_restarting=true;
   ShutdownDropboxes();
 
   //

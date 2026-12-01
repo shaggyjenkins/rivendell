@@ -21,6 +21,8 @@
 #ifndef RDSERVICE_H
 #define RDSERVICE_H
 
+#include <qdatetime.h>
+#include <qlist.h>
 #include <qmap.h>
 #include <qobject.h>
 #include <qtimer.h>
@@ -52,6 +54,8 @@ class MainObject : public QObject
 
  private slots:
   void processFinishedData(int id);
+  void daemonFinishedData(int id);
+  void restartData();
   void checkMaintData();
   void exitData();
 
@@ -61,6 +65,7 @@ class MainObject : public QObject
   void KillProgram(const QString &program);
   void Shutdown();
   void ShutdownDropboxes();
+  void ScheduleRestart();
   void RunSystemMaintRoutine();
   void RunLocalMaintRoutine();
   int GetMaintInterval() const;
@@ -72,6 +77,9 @@ class MainObject : public QObject
   QTimer *svc_exit_timer;
   StartupTarget svc_startup_target;
   bool svc_force_system_maintenance;
+  bool svc_restarting;
+  bool svc_restart_pending;
+  QList<QDateTime> svc_restart_times;
 };
 
 

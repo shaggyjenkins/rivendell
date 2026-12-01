@@ -62,6 +62,8 @@ MainObject::MainObject(QObject *parent)
 
   svc_startup_target=MainObject::TargetAll;
   svc_force_system_maintenance=false;
+  svc_restarting=false;
+  svc_restart_pending=false;
 
   //
   // Open the Database
@@ -195,6 +197,96 @@ void MainObject::processFinishedData(int id)
     }
   }
   svc_processes.remove(id);
+}
+
+
+void MainObject::daemonFinishedData(int id)
+{
+  //
+  // A core daemon (caed, ripcd, etc) went away on its own.  Anything that
+  // depends on it is now talking to nothing, so bring the whole set back
+  // up in order.
+  //
+  if(global_exiting||svc_restarting||svc_restart_pending) {
+    return;
+  }
+  RDProcess *proc=svc_processes.value(id);
+  QString name=QString::asprintf("process %d",id);
+  QString reason;
+  if(proc!=NULL) {
+    name=proc->prettyCommandString();
+    if(proc->process()->exitStatus()!=QProcess::NormalExit) {
+      reason="crashed";
+    }
+    else {
+      reason=QString::asprintf("exit code %d",proc->process()->exitCode());
+    }
+  }
+  rda->syslog(LOG_ERR,"process \"%s\" exited unexpectedly [%s], restarting service components",
+	      name.toUtf8().constData(),reason.toUtf8().constData());
+  ScheduleRestart();
+}
+
+
+void MainObject::ScheduleRestart()
+{
+  //
+  // Back off if we are restarting repeatedly, but never give up: for a
+  // station, an engine that is still trying is better than one that has
+  // stopped trying.
+  //
+  QDateTime now=QDateTime::currentDateTime();
+  while((!svc_restart_times.isEmpty())&&
+	(svc_restart_times.first().secsTo(now)>120)) {
+    svc_restart_times.removeFirst();
+  }
+  int delay=2000;
+  for(int i=0;(i<svc_restart_times.size())&&(delay<30000);i++) {
+    delay*=2;
+  }
+  if(delay>30000) {
+    delay=30000;
+  }
+  svc_restart_pending=true;
+  QTimer::singleShot(delay,this,SLOT(restartData()));
+}
+
+
+void MainObject::restartData()
+{
+  QString err_msg;
+
+  svc_restart_pending=false;
+  if(global_exiting) {
+    return;
+  }
+  svc_restart_times.push_back(QDateTime::currentDateTime());
+  rda->syslog(LOG_WARNING,"restarting service components (%d restart(s) in the last two minutes)",
+	      svc_restart_times.size());
+  svc_restarting=true;
+  Shutdown();
+  bool ok=Startup(&err_msg);
+  svc_restarting=false;
+  if(!ok) {
+    rda->syslog(LOG_ERR,"restart failed [%s], will try again",
+		err_msg.toUtf8().constData());
+    ScheduleRestart();
+    return;
+  }
+
+  //
+  // Catch anything that died while we were starting up
+  //
+  for(int i=0;i<RDSERVICE_LOCALMAINT_ID;i++) {
+    RDProcess *proc=svc_processes.value(i,NULL);
+    if((proc!=NULL)&&(proc->process()->state()==QProcess::NotRunning)) {
+      rda->syslog(LOG_ERR,"process \"%s\" is not running after restart",
+		  proc->prettyCommandString().toUtf8().constData());
+      ScheduleRestart();
+      return;
+    }
+  }
+  rda->syslog(LOG_INFO,"service components restarted");
 }
 
 
