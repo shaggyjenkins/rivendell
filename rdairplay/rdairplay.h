@@ -27,6 +27,7 @@
 
 #include "button_log.h"
 #include "colors.h"
+#include "infotiles.h"
 #include "soundpanel.h"
 #include "splashscreen.h"
 #include "topstrip.h"
@@ -115,6 +116,7 @@ class MainWidget : public RDMainWindow
   QPushButton *air_panel_button;
   ListLog *air_log_list[RDAIRPLAY_LOG_QUANTITY];
   ButtonLog *air_button_list;
+  InfoTiles *air_info_tiles;
   StartButton::Mode air_action_mode;
   QString air_logname;
   QTimer *air_master_timer;

@@ -31,6 +31,7 @@ class RDSkin
 {
  public:
   static void apply();
+  static bool unattended();
   static QString theme();
   static QColor airWidgetBackground();
   static QColor logLineBackground();

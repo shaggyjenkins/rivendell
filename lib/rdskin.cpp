@@ -128,6 +128,28 @@ QString RDSkin::theme()
 }
 
 
+bool RDSkin::unattended()
+{
+  //
+  // Stations without live DJs.  rdairplay hides the live-operation
+  // controls and shows information tiles instead.
+  //
+  static int state=-1;
+  if(state<0) {
+    if(getenv("RD_UNATTENDED")!=NULL) {
+      state=(QString(getenv("RD_UNATTENDED")).trimmed()!="0")?1:0;
+    }
+    else {
+      RDProfile *p=new RDProfile();
+      p->setSource(RD_CONF_FILE);
+      state=p->boolValue("AirPlay","Unattended",false)?1:0;
+      delete p;
+    }
+  }
+  return state==1;
+}
+
+
 QColor RDSkin::airWidgetBackground()
 {
   //

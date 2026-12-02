@@ -33,6 +33,7 @@
 #include <rddatedecode.h>
 #include <rdescape_string.h>
 
+#include "infotiles.h"
 #include "rdairplay.h"
 
 //
@@ -58,6 +59,7 @@ MainWidget::MainWidget(RDConfig *config,QWidget *parent)
   bool dump_panel_updates=false;
 
   air_panel=NULL;
+  air_info_tiles=NULL;
   air_tracker=NULL;
 
   //
@@ -410,8 +412,9 @@ MainWidget::MainWidget(RDConfig *config,QWidget *parent)
   //
   // Sound Panel Array
   //
-  if (rda->airplayConf()->panels(RDAirPlayConf::StationPanel) || 
-      rda->airplayConf()->panels(RDAirPlayConf::UserPanel)){
+  if (!RDSkin::unattended()&&
+      (rda->airplayConf()->panels(RDAirPlayConf::StationPanel) || 
+       rda->airplayConf()->panels(RDAirPlayConf::UserPanel))){
     int card=-1;
     air_panel=
       new SoundPanel(air_event_player,air_cart_dialog,dump_panel_updates,this);
@@ -681,6 +684,31 @@ MainWidget::MainWidget(RDConfig *config,QWidget *parent)
   }
 
   //
+  // Unattended Station: no live controls, information tiles instead
+  //
+  if(RDSkin::unattended()) {
+    for(int i=0;i<RDAIRPLAY_LOG_QUANTITY;i++) {
+      SetAutoMode(i);
+    }
+    air_add_button->hide();
+    air_delete_button->hide();
+    air_move_button->hide();
+    air_copy_button->hide();
+    air_panel_button->hide();
+    air_tracker_button->hide();
+    air_empty_cart->hide();
+    for(int i=0;i<RDAIRPLAY_LOG_QUANTITY;i++) {
+      air_log_button[i]->hide();
+      air_log_list[i]->hide();
+    }
+    air_tracker->hide();
+    disconnect(air_top_strip->modeDisplayWidget(),SIGNAL(clicked()),
+	       this,SLOT(modeButtonData()));
+    air_info_tiles=new InfoTiles(air_log[0],this);
+    air_info_tiles->show();
+  }
+
+  //
   // Set Signal Handlers
   //
   signal(SIGCHLD,SigHandler);
@@ -885,12 +913,16 @@ void MainWidget::gpiStateChangedData(int matrix,int line,bool state)
   if(!state) {
     if((air_stop_gpi_matrices[RDAirPlayConf::SoundPanel1Channel]==matrix)&&
        (air_stop_gpi_lines[RDAirPlayConf::SoundPanel1Channel]==line)) {
-      air_panel->soundPanelWidget()->channelStop(0);
+      if(air_panel!=NULL) {
+	air_panel->soundPanelWidget()->channelStop(0);
+      }
     }
     for(unsigned i=6;i<10;i++) {
       if((air_stop_gpi_matrices[i]==matrix)&&
 	 (air_stop_gpi_lines[i]==line)) {
-	air_panel->soundPanelWidget()->channelStop(i-5);
+	if(air_panel!=NULL) {
+	  air_panel->soundPanelWidget()->channelStop(i-5);
+	}
       }
     }
   }
@@ -1735,6 +1767,9 @@ void MainWidget::keyReleaseEvent(QKeyEvent *e)
 {
   switch(e->key()) {
   case Qt::Key_Space:
+    if(RDSkin::unattended()) {
+      break;
+    }
     switch(air_bar_action) {
     case RDAirPlayConf::StartNext:
       if(!e->isAutoRepeat()){
@@ -1830,6 +1865,15 @@ void MainWidget::resizeEvent(QResizeEvent *e)
   }
 
   //
+  // Unattended: tiles take the whole right pane and the bottom row
+  //
+  if(air_info_tiles!=NULL) {
+    air_info_tiles->setGeometry(550,140,w-560,h-150);
+    air_bug_label->setGeometry(10,h-65,138,60);
+    return;
+  }
+
+  //
   // Bottom Button Row
   //
   air_add_button->setGeometry(10,h-65,80,60);
@@ -1857,7 +1901,8 @@ void MainWidget::resizeEvent(QResizeEvent *e)
 
 void MainWidget::wheelEvent(QWheelEvent *e)
 {
-  if((air_panel!=NULL)&&(e->orientation()==Qt::Vertical)) {
+  if((air_panel!=NULL)&&(!RDSkin::unattended())&&
+     (e->orientation()==Qt::Vertical)) {
     if(e->delta()>0) {
       air_panel->soundPanelWidget()->panelDown();
     }
