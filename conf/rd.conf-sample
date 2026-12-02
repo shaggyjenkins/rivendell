@@ -218,9 +218,20 @@ TranscodingDelay=0
 ;SourceR=rivendell_0:playout_0R
 ; Status (JSON) read by rdairplay's Stream Health tile.
 ;StatusFile=/run/rdstreamd/status.json
-; If set, the first line of this file is sent to the server as the
-; current song title whenever it changes.
+; Used only if PadPort=0: the first line of this file is sent to the
+; server as the current song title whenever it changes.
 ;MetadataFile=
+; Now-playing titles are taken automatically from Rivendell's PAD feed
+; (rdpadd).  PadFormat accepts %a (artist), %t (title), %b (album) and
+; %l (label).  PadFallback is shown when nothing is playing.
+;PadHost=127.0.0.1
+;PadPort=34289
+;PadFormat=%a - %t
+;PadFallback=
+; Icecast 2.x carries titles as Latin-1, so characters like the Hawaiian
+; okina and macron vowels are folded to plain equivalents by default
+; (okina -> ', a-macron -> a).  Set to 'No' to send titles untouched.
+;MetadataFold=Yes
 
 
 [Hacks]
