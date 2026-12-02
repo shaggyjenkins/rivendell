@@ -1,0 +1,25 @@
+@GENERATED_SCRIPT_FILE_WARNING@
+
+[Unit]
+Description=Rivendell Native Icecast Streamer
+After=rivendell.service
+Requires=rivendell.service
+PartOf=rivendell.service
+
+[Service]
+Type=simple
+User=rivendell
+SupplementaryGroups=audio
+ExecStart=@prefix@/sbin/rdstreamd /etc/rd.conf
+Environment=JACK_PROMISCUOUS_SERVER=audio
+RuntimeDirectory=rdstreamd
+RuntimeDirectoryMode=0755
+PrivateTmp=true
+JoinsNamespaceOf=rivendell.service
+Restart=always
+RestartSec=3
+StartLimitInterval=300
+StartLimitBurst=100
+
+[Install]
+WantedBy=multi-user.target
