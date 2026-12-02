@@ -331,6 +331,14 @@ void InfoTiles::DrawStreamTile(QPainter *p,const QRect &r)
     l.push_back(QString::number(o.value("bitrate").toInt())+" kbps    "+
 		QString::asprintf("%lld:%02lld:%02lld",up/3600,(up/60)%60,
 				  up%60));
+    QString sent=o.value("title").toString();
+    if(!sent.isEmpty()) {
+      l.push_back(tr("Title")+": "+sent);
+    }
+    if(!o.value("pad_connected").toBool()) {
+      l.push_back(tr("No now-playing feed"));
+      alert=true;
+    }
     if(!o.value("jack_connected").toBool()) {
       l.push_back(tr("No audio from Rivendell"));
       alert=true;
