@@ -454,6 +454,12 @@ fi
 AC_CHECK_HEADER(asihpi/hpi.h,[HPI_FOUND=yes],[])
 PKG_CHECK_MODULES(LIBJACK,jack,[JACK_FOUND=yes],[JACK_NOT_FOUND=yes])
 PKG_CHECK_MODULES(ASOUNDLIB,alsa,[ALSA_FOUND=yes],[ALSA_NOT_FOUND=yes])
+
+#
+# Native Icecast streamer (rdstreamd)
+#
+PKG_CHECK_MODULES(LIBSHOUT,shout,[],[AC_MSG_ERROR([libshout development files are required (libshout3-dev / libshout-devel)])])
+AC_CHECK_LIB(mp3lame,lame_init,[],[AC_MSG_ERROR([LAME development files are required (libmp3lame-dev / lame-devel)])])
 if test $HPI_FOUND ; then
   if test -z $HPI_DISABLED ; then
     USING_HPI=yes
@@ -638,6 +644,7 @@ AC_CONFIG_FILES([rivendell.spec \
     lib/Makefile \
     rdhpi/Makefile \
     cae/Makefile \
+    rdstreamd/Makefile \
     web/Makefile \
     web/common/Makefile \
     web/rdxport/Makefile \
@@ -685,6 +692,7 @@ AC_CONFIG_FILES([rivendell.spec \
     scripts/Makefile \
     systemd/Makefile \
     systemd/rivendell.service \
+    systemd/rdstreamd.service \
     tests/Makefile \
     utils/Makefile \
     utils/rdalsaconfig/Makefile \

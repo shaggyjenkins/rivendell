@@ -21,13 +21,16 @@
 install-exec-local:	
 	mkdir -p $(DESTDIR)/lib/systemd/system
 	cp rivendell.service $(DESTDIR)/lib/systemd/system/rivendell.service
+	cp rdstreamd.service $(DESTDIR)/lib/systemd/system/rdstreamd.service
 	./daemon-reload.sh
 
 uninstall-local:	
 	rm -f $(DESTDIR)/lib/systemd/system/rivendell.service
+	rm -f $(DESTDIR)/lib/systemd/system/rdstreamd.service
 	./daemon-reload.sh
 
 EXTRA_DIST = daemon-reload.sh\
+             rdstreamd.service.in\
              rivendell.service.in
 
 CLEANFILES = *~

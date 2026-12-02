@@ -195,6 +195,34 @@ TranscodingDelay=0
 ;ExtendedNextPadEvents=4
 
 
+[Streamer]
+; Native Icecast streamer, run by the 'rdstreamd' systemd service.  It takes
+; audio from Rivendell's JACK output ports, encodes to MP3 and sends it to
+; an Icecast server, reconnecting on its own if the connection drops.  Leave
+; 'Host' undefined to disable.  The source password is stored here in
+; plain text, so protect this file accordingly.
+;Host=stream.example.com
+;Port=8000
+;Mount=/stream
+;User=source
+;Password=
+;Bitrate=128
+;SampleRate=44100
+;Name=My Station
+;Genre=Reggae
+;Url=https://example.com/
+;Description=
+;Public=No
+; JACK ports to take audio from.
+;SourceL=rivendell_0:playout_0L
+;SourceR=rivendell_0:playout_0R
+; Status (JSON) read by rdairplay's Stream Health tile.
+;StatusFile=/run/rdstreamd/status.json
+; If set, the first line of this file is sent to the server as the
+; current song title whenever it changes.
+;MetadataFile=
+
+
 [Hacks]
 ; As implied by the name, directives in this section are generally for use
 ; in troubleshooting or maintenance situations. Do *NOT* change these on

@@ -39,6 +39,7 @@ SUBDIRS = versions\
           docs\
           xdg\
           cae\
+          rdstreamd\
           importers\
           ios\
           rdadmin\
