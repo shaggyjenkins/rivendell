@@ -12,6 +12,7 @@
 
 #include <QList>
 #include <QPaintEvent>
+#include <QJsonObject>
 #include <QStringList>
 #include <QTimer>
 #include <QWidget>
@@ -37,11 +38,14 @@ class InfoTiles : public QWidget
 		const QStringList &lines,double fraction=-1.0,
 		bool alert=false);
   static QString Clock(int msecs);
+  void DrawStreamTile(QPainter *p,const QRect &r);
   QString Title(RDLogLine *ll) const;
   QString Describe(RDLogLine *ll) const;
   RDLogPlay *d_log;
   QTimer *d_timer;
   QStringList d_history;
+  QString d_stream_status_file;
+  bool d_stream_configured;
 };
 
 #endif  // INFOTILES_H

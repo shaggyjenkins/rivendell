@@ -6,10 +6,17 @@
 //   it under the terms of the GNU General Public License version 2 as
 //   published by the Free Software Foundation.
 
+#include <QDateTime>
+#include <QFile>
+#include <QFileInfo>
 #include <QFont>
+#include <QJsonDocument>
 #include <QPainter>
 #include <QPalette>
 #include <QTime>
+
+#include <rdprofile.h>
+#include <rdconf.h>
 
 #include "infotiles.h"
 
@@ -19,6 +26,12 @@ InfoTiles::InfoTiles(RDLogPlay *log,QWidget *parent)
   : QWidget(parent)
 {
   d_log=log;
+  RDProfile *p=new RDProfile();
+  p->setSource(RD_CONF_FILE);
+  d_stream_configured=!p->stringValue("Streamer","Host","").isEmpty();
+  d_stream_status_file=
+    p->stringValue("Streamer","StatusFile","/run/rdstreamd/status.json");
+  delete p;
   connect(d_log,SIGNAL(played(int)),this,SLOT(playedData(int)));
   d_timer=new QTimer(this);
   connect(d_timer,SIGNAL(timeout()),this,SLOT(tickData()));
@@ -160,12 +173,14 @@ void InfoTiles::paintEvent(QPaintEvent *e)
 
   const int gap=8;
   int w=(width()-3*gap)/2;
+  int w3=(width()-4*gap)/3;
   int hh=(height()-4*gap)/3;
   QRect now(gap,gap,width()-2*gap,hh);
   QRect next(gap,2*gap+hh,w,hh);
   QRect timed(2*gap+w,2*gap+hh,width()-(2*gap+w)-gap,hh);
-  QRect status(gap,3*gap+2*hh,w,hh);
-  QRect last(2*gap+w,3*gap+2*hh,width()-(2*gap+w)-gap,hh);
+  QRect status(gap,3*gap+2*hh,w3,hh);
+  QRect stream(2*gap+w3,3*gap+2*hh,w3,hh);
+  QRect last(3*gap+2*w3,3*gap+2*hh,width()-(3*gap+2*w3)-gap,hh);
 
   //
   // Now Playing
@@ -270,6 +285,11 @@ void InfoTiles::paintEvent(QPaintEvent *e)
   DrawTile(&p,status,tr("Log Status"),l,-1.0,name.isEmpty());
 
   //
+  // Stream Health
+  //
+  DrawStreamTile(&p,stream);
+
+  //
   // Last Played
   //
   l=d_history;
@@ -277,4 +297,60 @@ void InfoTiles::paintEvent(QPaintEvent *e)
     l.push_back(tr("Nothing yet"));
   }
   DrawTile(&p,last,tr("Last Played"),l);
+}
+
+
+void InfoTiles::DrawStreamTile(QPainter *p,const QRect &r)
+{
+  QStringList l;
+  bool alert=false;
+  if(!d_stream_configured) {
+    DrawTile(p,r,tr("Stream Health"),QStringList()<<tr("Not configured"));
+    return;
+  }
+  QFileInfo fi(d_stream_status_file);
+  QFile f(d_stream_status_file);
+  QJsonObject o;
+  if(f.open(QIODevice::ReadOnly)) {
+    o=QJsonDocument::fromJson(f.readAll()).object();
+    f.close();
+  }
+  qint64 age=o.isEmpty()?-1:
+    (QDateTime::currentSecsSinceEpoch()-(qint64)o.value("time").toDouble());
+  if(o.isEmpty()||(age>6)) {
+    l.push_back(tr("Stream down"));
+    l.push_back(o.isEmpty()?tr("No status file"):
+		tr("Last report")+" "+QString::number(age)+" s "+tr("ago"));
+    DrawTile(p,r,tr("Stream Health"),l,-1.0,true);
+    return;
+  }
+  QString state=o.value("state").toString();
+  if(state=="streaming") {
+    qint64 up=(qint64)o.value("uptime").toDouble();
+    l.push_back(tr("Streaming"));
+    l.push_back(QString::number(o.value("bitrate").toInt())+" kbps    "+
+		QString::asprintf("%lld:%02lld:%02lld",up/3600,(up/60)%60,
+				  up%60));
+    if(!o.value("jack_connected").toBool()) {
+      l.push_back(tr("No audio from Rivendell"));
+      alert=true;
+    }
+    if(o.value("dropped_frames").toDouble()>0.0) {
+      l.push_back(QString::number((qint64)o.value("dropped_frames").toDouble())+
+		  " "+tr("frames dropped"));
+    }
+  }
+  else {
+    alert=true;
+    l.push_back(state=="connecting"?tr("Connecting"):tr("Starting"));
+    QString msg=o.value("message").toString();
+    if(!msg.isEmpty()) {
+      l.push_back(msg);
+    }
+  }
+  if(o.value("reconnects").toInt()>0) {
+    l.push_back(QString::number(o.value("reconnects").toInt())+" "+
+		tr("reconnects"));
+  }
+  DrawTile(p,r,tr("Stream Health"),l,-1.0,alert);
 }
