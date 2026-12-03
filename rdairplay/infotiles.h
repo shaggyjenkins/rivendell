@@ -39,6 +39,7 @@ class InfoTiles : public QWidget
 		bool alert=false);
   static QString Clock(int msecs);
   void DrawStreamTile(QPainter *p,const QRect &r);
+  void DrawRunway(QPainter *p,const QRect &r);
   QString Title(RDLogLine *ll) const;
   QString Describe(RDLogLine *ll) const;
   RDLogPlay *d_log;

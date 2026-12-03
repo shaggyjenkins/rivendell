@@ -48,7 +48,7 @@
 // Mode Button
 //
 #define BUTTON_MODE_LIVE_ASSIST_COLOR Qt::yellow
-#define BUTTON_MODE_AUTO_COLOR Qt::green
+#define BUTTON_MODE_AUTO_COLOR RDSkin::autoModeColor()
 #define BUTTON_MODE_MANUAL_COLOR Qt::red
 
 //

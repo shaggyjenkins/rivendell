@@ -172,15 +172,22 @@ void InfoTiles::paintEvent(QPaintEvent *e)
   p.fillRect(rect(),palette().color(QPalette::Window));
 
   const int gap=8;
-  int w=(width()-3*gap)/2;
-  int w3=(width()-4*gap)/3;
+  int runway_w=0;
+  if(width()>=760) {
+    runway_w=262;
+    DrawRunway(&p,QRect(gap,gap,runway_w-gap,height()-2*gap));
+    p.translate(runway_w,0);
+  }
+  const int W=width()-runway_w;
+  int w=(W-3*gap)/2;
+  int w3=(W-4*gap)/3;
   int hh=(height()-4*gap)/3;
-  QRect now(gap,gap,width()-2*gap,hh);
+  QRect now(gap,gap,W-2*gap,hh);
   QRect next(gap,2*gap+hh,w,hh);
-  QRect timed(2*gap+w,2*gap+hh,width()-(2*gap+w)-gap,hh);
+  QRect timed(2*gap+w,2*gap+hh,W-(2*gap+w)-gap,hh);
   QRect status(gap,3*gap+2*hh,w3,hh);
   QRect stream(2*gap+w3,3*gap+2*hh,w3,hh);
-  QRect last(3*gap+2*w3,3*gap+2*hh,width()-(3*gap+2*w3)-gap,hh);
+  QRect last(3*gap+2*w3,3*gap+2*hh,W-(3*gap+2*w3)-gap,hh);
 
   //
   // Now Playing
@@ -361,4 +368,96 @@ void InfoTiles::DrawStreamTile(QPainter *p,const QRect &r)
 		tr("reconnects"));
   }
   DrawTile(p,r,tr("Stream Health"),l,-1.0,alert);
+}
+
+
+void InfoTiles::DrawRunway(QPainter *p,const QRect &r)
+{
+  //
+  // Log Runway: what is coming, with the clock time each event should
+  // start, so a glance shows whether the log will make the next hard time.
+  //
+  p->save();
+  QColor bg=palette().color(QPalette::Base);
+  QColor fg=palette().color(QPalette::Text);
+  QColor dim=fg;
+  dim.setAlpha(170);
+  p->fillRect(r,bg);
+  p->setPen(QPen(palette().color(QPalette::Mid),1));
+  p->drawRect(r.adjusted(0,0,-1,-1));
+
+  QFont cap=font();
+  cap.setPixelSize(13);
+  p->setFont(cap);
+  p->setPen(dim);
+  p->drawText(QRect(r.x()+12,r.y()+4,r.width()-24,24),
+	      Qt::AlignVCenter|Qt::AlignLeft,tr("LOG RUNWAY"));
+  p->drawLine(r.x(),r.y()+30,r.right(),r.y()+30);
+
+  QFont f1=font();
+  f1.setPixelSize(15);
+  QFont f2=font();
+  f2.setPixelSize(12);
+  QTime t=QTime::currentTime();
+  int y=r.y()+34;
+  int rowh=44;
+  int line=d_log->nextLine();
+  QTime hard;
+  int count=0;
+  for(;(line>=0)&&(line<d_log->lineCount())&&(y+rowh<r.bottom()-26);
+      line=d_log->nextLine(line)) {
+    RDLogLine *ll=d_log->logLine(line);
+    if(ll==NULL) {
+      break;
+    }
+    QTime st=t;
+    if(ll->timeType()==RDLogLine::Hard) {
+      st=ll->startTime(RDLogLine::Logged);
+      if(hard.isNull()||(!hard.isValid())) {
+	hard=st;
+      }
+    }
+    else {
+      st=t;
+    }
+    p->setPen(dim);
+    p->setFont(f2);
+    p->drawText(QRect(r.x()+12,y,52,rowh),Qt::AlignVCenter|Qt::AlignLeft,
+		st.toString("h:mm"));
+    p->setPen(fg);
+    p->setFont(f1);
+    QFontMetrics fm(f1);
+    int tw=r.width()-82;
+    p->drawText(QRect(r.x()+66,y+4,tw,20),Qt::AlignVCenter|Qt::AlignLeft,
+		fm.elidedText(Title(ll),Qt::ElideRight,tw));
+    p->setPen(dim);
+    p->setFont(f2);
+    QFontMetrics fm2(f2);
+    p->drawText(QRect(r.x()+66,y+23,tw,16),Qt::AlignVCenter|Qt::AlignLeft,
+		fm2.elidedText(ll->artist(),Qt::ElideRight,tw));
+    p->setPen(QPen(palette().color(QPalette::Mid),1));
+    p->drawLine(r.x(),y+rowh-1,r.right(),y+rowh-1);
+    if(ll->effectiveLength()>0) {
+      t=t.addMSecs(ll->effectiveLength());
+    }
+    y+=rowh;
+    count++;
+  }
+  if(count==0) {
+    p->setPen(dim);
+    p->setFont(f1);
+    p->drawText(QRect(r.x()+12,y,r.width()-24,30),Qt::AlignVCenter,
+		tr("End of log"));
+  }
+  if(hard.isValid()) {
+    int secs=QTime::currentTime().secsTo(hard);
+    if(secs>=0) {
+      p->setPen(dim);
+      p->setFont(f2);
+      p->drawText(QRect(r.x()+12,r.bottom()-24,r.width()-24,20),
+		  Qt::AlignVCenter,
+		  tr("Next hard time in")+" "+Clock(secs*1000));
+    }
+  }
+  p->restore();
 }

@@ -468,3 +468,32 @@ void RDSkin::apply()
   QColor ac=p.color(QPalette::Text);
   qApp->setStyleSheet(styleSheet(MakeArrow(false,ac,t),MakeArrow(true,ac,t)));
 }
+
+
+QColor RDSkin::autoModeColor()
+{
+  //
+  // The "Automatic" operating mode box.  Bright green in the stock look;
+  // a quiet panel grey/blue in the AIMS themes.
+  //
+  static QString t=theme();
+
+  if(t=="2001") {
+    return QColor(0x3a,0x3a,0x3d);
+  }
+  if(t=="2010") {
+    return QColor(0x1c,0x34,0x5a);
+  }
+  return QColor(Qt::green);
+}
+
+
+QColor RDSkin::modeTextColor()
+{
+  static QString t=theme();
+
+  if((t=="2001")||(t=="2010")) {
+    return QColor(0xf2,0xf2,0xf2);
+  }
+  return QColor(Qt::black);
+}

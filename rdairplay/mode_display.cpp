@@ -98,7 +98,7 @@ void ModeDisplay::WriteMap()
     case RDAirPlayConf::LiveAssist:
       p->fillRect(0,0,sizeHint().width()-2,sizeHint().height()-2,
 		  BUTTON_MODE_LIVE_ASSIST_COLOR);
-      p->setPen(QColor(Qt::color1));
+      p->setPen(RDSkin::modeTextColor());
       p->setFont(subLabelFont());
       p->drawText((sizeHint().width()-2-p->fontMetrics().
 		   width(tr("Operating Mode")))/2,
@@ -112,7 +112,7 @@ void ModeDisplay::WriteMap()
     case RDAirPlayConf::Auto:
       p->fillRect(0,0,sizeHint().width()-2,sizeHint().height()-2,
 		  BUTTON_MODE_AUTO_COLOR);
-      p->setPen(QColor(Qt::color1));
+      p->setPen(RDSkin::modeTextColor());
       p->setFont(subLabelFont());
       p->drawText((sizeHint().width()-2-p->fontMetrics().
 		   width(tr("Operating Mode")))/2,
@@ -126,7 +126,7 @@ void ModeDisplay::WriteMap()
     case RDAirPlayConf::Manual:
       p->fillRect(0,0,sizeHint().width()-2,sizeHint().height()-2,
 		  BUTTON_MODE_MANUAL_COLOR);
-      p->setPen(QColor(Qt::color1));
+      p->setPen(RDSkin::modeTextColor());
       p->setFont(subLabelFont());
       p->drawText((sizeHint().width()-2-p->fontMetrics().
 		   width(tr("Operating Mode")))/2,
@@ -146,7 +146,7 @@ void ModeDisplay::WriteMap()
     case RDAirPlayConf::LiveAssist:
       p->fillRect(0,0,sizeHint().width()-2,sizeHint().height()-2,
 		  BUTTON_MODE_LIVE_ASSIST_COLOR);
-      p->setPen(QColor(Qt::color1));
+      p->setPen(RDSkin::modeTextColor());
       p->setFont(subLabelFont());
       p->drawText((sizeHint().width()-2-p->fontMetrics().
 		   width(tr("Operating Mode")))/2,
@@ -160,7 +160,7 @@ void ModeDisplay::WriteMap()
     case RDAirPlayConf::Auto:
       p->fillRect(0,0,sizeHint().width()-2,sizeHint().height()-2,
 		  BUTTON_MODE_AUTO_COLOR);
-      p->setPen(QColor(Qt::color1));
+      p->setPen(RDSkin::modeTextColor());
       p->setFont(subLabelFont());
       p->drawText((sizeHint().width()-2-p->fontMetrics().
 		   width(tr("Operating Mode")))/2,
@@ -174,7 +174,7 @@ void ModeDisplay::WriteMap()
     case RDAirPlayConf::Manual:
       p->fillRect(0,0,sizeHint().width()-2,sizeHint().height()-2,
 		  BUTTON_MODE_MANUAL_COLOR);
-      p->setPen(QColor(Qt::color1));
+      p->setPen(RDSkin::modeTextColor());
       p->setFont(subLabelFont());
       p->drawText((sizeHint().width()-2-p->fontMetrics().
 		   width(tr("Operating Mode")))/2,

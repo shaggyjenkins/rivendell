@@ -36,6 +36,8 @@ class RDSkin
   static QColor airWidgetBackground();
   static QColor logLineBackground();
   static QColor emptyButtonColor();
+  static QColor autoModeColor();
+  static QColor modeTextColor();
   static QPalette palette(const QString &theme);
   static QString styleSheet(const QString &down_arrow,
 			    const QString &up_arrow);

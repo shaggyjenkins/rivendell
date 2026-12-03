@@ -702,6 +702,7 @@ MainWidget::MainWidget(RDConfig *config,QWidget *parent)
       air_log_list[i]->hide();
     }
     air_tracker->hide();
+    air_button_list->hide();
     disconnect(air_top_strip->modeDisplayWidget(),SIGNAL(clicked()),
 	       this,SLOT(modeButtonData()));
     air_info_tiles=new InfoTiles(air_log[0],this);
@@ -1868,7 +1869,7 @@ void MainWidget::resizeEvent(QResizeEvent *e)
   // Unattended: tiles take the whole right pane and the bottom row
   //
   if(air_info_tiles!=NULL) {
-    air_info_tiles->setGeometry(550,140,w-560,h-150);
+    air_info_tiles->setGeometry(0,140,w,h-150);
     air_bug_label->setGeometry(10,h-65,138,60);
     return;
   }
